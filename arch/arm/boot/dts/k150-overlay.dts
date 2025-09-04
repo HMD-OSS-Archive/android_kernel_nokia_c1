@@ -1,0 +1,228 @@
+/*
+ * Spreadtrum sharkle sp7731e board DTS file
+ *
+ * Copyright (C) 2018, Spreadtrum Communications Inc.
+ *
+ * This file is licensed under a dual GPLv2 or X11 license.
+ */
+/dts-v1/;
+/plugin/;
+
+/ {
+	/*
+	* When create a new node, we should use the key word __overlay__,
+	* otherwise u-boot can not analyze it.
+	*/
+
+	fragment {
+		target-path = "/";
+		__overlay__ {
+			sprd_overlay {
+				compatible = "sprd,overlay";
+				string = "spreadtrum overlay test!";
+			};
+			
+	flash-gpios {
+		compatible = "sprd,flash-wd3124da";
+		flash-ic = <3124>;
+		flash-torch-en-gpios = <&ap_gpio 12 0>;
+		flash-en-gpios = <&ap_gpio 13 0>;
+	};
+
+	flash_lcd: flash-lcd {
+		compatible = "sprd,lcd-flash";
+		sprd,dispc = <&dispc0>;
+		sprd,backlight = <&pwm_backlight>;
+		status = "disable";
+	};
+	
+	gpio-keys {
+		compatible = "gpio-keys";
+		input-name = "sprd-gpio-keys";
+		status = "okay";
+
+		key-volumedown {
+			label = "Volume Down Key";
+			linux,code = <114>;
+			gpios = <&pmic_eic 9 0>;
+			debounce-interval = <2>;
+			gpio-key,wakeup;
+			gpio-key,level-trigger;
+		};
+
+		key-volumeup {
+			label = "Volume Up Key";
+			linux,code = <115>;
+			gpios = <&ap_eic 14 1>;
+			debounce-interval = <2>;
+			gpio-key,wakeup;
+			gpio-key,level-trigger;
+		};
+
+		key-google {
+			label = "Google Key";
+			linux,code = <250>;
+			gpios = <&ap_eic 15 1>;
+			debounce-interval = <2>;
+			gpio-key,wakeup;
+			gpio-key,level-trigger;
+		};
+
+		key-power {
+			label = "Power Key";
+			linux,code = <116>;
+			gpios = <&pmic_eic 1 1>;
+			debounce-interval = <2>;
+			gpio-key,wakeup;
+			gpio-key,level-trigger;
+		};
+	};
+	pwm_backlight: sprd_backlight {
+		compatible = "pwm-backlight";
+		pwms = <&pwms 0 20000>;
+		pwm-names = "backlight";
+		brightness_max = <256>;
+		brightness-levels = <
+						2   2   2   2
+			2   2   2   6   10  14  17  20  24  27
+			29  32  33  36  38  41  44  47  50  53
+			56  58  60  61  62  63  65  66  68  70
+			72  74  76  79  80  81  83  84  85  86
+			87  88  89  90  92  93  94  95  96  97
+			98  99  100 100 101 101 102 103 103 104
+			104 105 106 106 107 108 109 110 110 111
+			112 112 113 114 115 116 117 118 119 120
+			121 122 123 124 125 126 126 127 127 128
+			128 129 129 130 130 131 131 132 132 133
+			133 134 134 135 135 136 136 137 137 138
+			138 139 139 140 140 141 141 142 142 143
+			143 144 144 145 145 146 146 147 147 148
+			148 149 149 150 150 151 151 152 152 153
+			153 153 154 154 155 155 156 156 157 157
+			158 159 160 162 163 164 165 166 166 167
+			167 168 168 169 169 170 170 171 171 172
+			172 173 173 174 174 175 175 176 176 177
+			177 178 178 179 179 180 180 181 181 182
+			182 183 183 184 184 185 185 186 186 187
+			187 188 188 189 189 190 190 191 191 192
+			192 193 193 194 194 195 195 196 196 197
+			197 198 198 199 199 200 200 202 202 204
+			204 205 205 206 206 207 207 208 208 209
+			209 210 210 242 244 246 248 250 252 253
+			254 255
+			>;
+		default-brightness-level = <72>;
+	};
+		};
+	};
+};
+
+/*
+ * Sample code. Google strongly recommends you do not use fragment@x and
+ * syntax __overlay__, and instead use the reference syntax
+*/
+&memory {
+	compatible = "sprd,memory-dtbo";
+};
+
+&i2c0 {
+	sensor_main: sensor-main@3c {
+		compatible = "sprd,sensor-main";
+		reg = <0x3c>;
+		clock-names = "clk_src", "sensor_eb",
+			"clk_96m", "clk_76m8",
+			"clk_48m", "clk_26m";
+		clocks  = <&clk_sensor0>,
+			<&clk_mm_ckg_gates 1>,
+			<&clk_twpll_96m>,
+			<&clk_twpll_76m8>,
+			<&clk_twpll_48m>,
+			<&ext_26m>;
+		vddio-supply = <&vddcamio>;
+		vddcama-supply = <&vddcama>;
+		vddcamd-supply = <&vddcamd>;
+		vddcammot-supply = <&vddcammot>;
+		reset-gpios = <&ap_gpio 37 0>;
+		power-down-gpios = <&ap_gpio 38 0>;
+		host = "dcam0";
+		port {
+			sensor_main_0: endpoint {
+				remote-endpoint = <&phy0_out_main>;
+			};
+		};
+	};
+
+	sensor_sub: sensor-sub@21 {
+		compatible = "sprd,sensor-sub";
+		reg = <0x21>;
+		clock-names = "clk_src","sensor_eb",
+			"clk_96m", "clk_76m8",
+			"clk_48m", "clk_26m";
+		clocks = <&clk_sensor0>,
+			<&clk_mm_ckg_gates 1>,
+			<&clk_twpll_96m>,
+			<&clk_twpll_76m8>,
+			<&clk_twpll_48m>,
+			<&ext_26m>;
+		vddio-supply = <&vddcamio>;
+		vddcama-supply = <&vddcama>;
+		vddcamd-supply = <&vddcamd>;
+		vddcammot-supply = <&vddcammot>;
+		reset-gpios = <&ap_gpio 46 0>;
+		power-down-gpios = <&ap_gpio 39 0>;
+		host = "dcam0";
+		port {
+			sensor_sub_0: endpoint {
+				remote-endpoint = <&phy0_out_sub>;
+			};
+		};
+	};
+};
+
+&i2c1 {
+	status = "okay";
+	clock-frequency = <400000>;
+	
+	fan54015_chg: charger@6a {
+		compatible = "fairchild,fan54015_chg";
+		reg = <0x6a>;
+		vbus-det-gpios = <&pmic_eic 0 0>;
+        chg-en-gpio = <&ap_gpio 48 0>;
+	};
+	accelerometer@26 {
+		compatible = "da,da213";
+		reg = <0x26>;
+	};
+
+	megnetometer@0c {
+		compatible = "vtc,af6133";
+		reg = <0x0c>;
+	};
+
+	proximity-sensor@48 {
+		compatible = "stk,stk3x1x";
+		reg = <0x48>;
+	};
+};
+
+&i2c2 {
+	status = "okay";
+	clock-frequency = <200000>;
+
+	focaltech@38 {
+		compatible = "focaltech,fts";	
+		reg = <0x38>;
+		focaltech,reset-gpio = <&ap_gpio 63 0>;
+		focaltech,irq-gpio = <&ap_gpio 64 0>;
+		focaltech,power-gpio = <&ap_gpio 15 0>;
+		focaltech,max-touch-number = <5>;
+		focaltech,display-coords =  <0 0 480 960>;
+	};	
+};
+
+&ddr_dfs {
+	sprd-scene = "lcdon", "lcdoff", "camlow", "camhigh";
+	sprd-freq = <256 256 384 533>;
+	overflow = <6140000 9216000 4294967295 4294967295>;
+	underflow = <1 6040000 8216000 4294967295>;
+};
